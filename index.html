@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Biblioteca de Archivos STL</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #5c4033; /* Marrón */
+      color: #fff;
+    }
+    header {
+      background: #3e2723;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      border-bottom: 4px solid #2a1b16;
+      color: #f8e0c0;
+      text-shadow: 1px 1px 2px black;
+    }
+    #controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      background: #4e342e;
+    }
+    #searchBar, #fileInput {
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+      font-size: 14px;
+    }
+    #gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px;
+    }
+    .file-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #6d4c41;
+      border: 2px solid #3e2723;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0px 3px 6px rgba(0,0,0,0.5);
+    }
+    .file-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #f0d8b0;
+      flex: 1;
+    }
+    .file-actions button {
+      background: #3e2723;
+      border: none;
+      color: #f8e0c0;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    .file-actions button:hover {
+      background: #5d4037;
+    }
+  </style>
+</head>
+<body>
+  <header>📚 Biblioteca de Archivos STL</header>
+
+  <div id="controls">
+    <input type="text" id="searchBar" placeholder="🔎 Buscar archivo...">
+    <input type="file" id="fileInput" accept=".stl" multiple>
+  </div>
+
+  <div id="gallery"></div>
+
+  <script>
+    let archivos = [];
+
+    const fileInput = document.getElementById('fileInput');
+    const gallery = document.getElementById('gallery');
+    const searchBar = document.getElementById('searchBar');
+
+    fileInput.addEventListener('change', (event) => {
+      const nuevos = Array.from(event.target.files);
+      archivos = [...archivos, ...nuevos];
+
+      // eliminar duplicados
+      archivos = archivos.filter((obj, index, self) =>
+        index === self.findIndex(t => t.name === obj.name)
+      );
+
+      mostrarArchivos();
+    });
+
+    function mostrarArchivos(filtro = "") {
+      gallery.innerHTML = "";
+
+      let listaOrdenada = [...archivos].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+
+      listaOrdenada = listaOrdenada.filter(file =>
+        file.name.toLowerCase().includes(filtro.toLowerCase())
+      );
+
+      listaOrdenada.forEach(file => {
+        const card = document.createElement("div");
+        card.className = "file-card";
+
+        const nombre = document.createElement("div");
+        nombre.className = "file-name";
+        nombre.textContent = file.name;
+        card.appendChild(nombre);
+
+        const acciones = document.createElement("div");
+        acciones.className = "file-actions";
+
+        const descargarBtn = document.createElement("button");
+        descargarBtn.textContent = "⬇ Descargar";
+        descargarBtn.addEventListener("click", () => {
+          const url = URL.createObjectURL(file);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        const transferirBtn = document.createElement("button");
+        transferirBtn.textContent = "📤 Transferir";
+        transferirBtn.addEventListener("click", () => {
+          alert(`Aquí puedes agregar la lógica para transferir: ${file.name}`);
+          // Ejemplo: enviar a servidor o usar Web Share API
+        });
+
+        acciones.appendChild(descargarBtn);
+        acciones.appendChild(transferirBtn);
+        card.appendChild(acciones);
+
+        gallery.appendChild(card);
+      });
+    }
+
+    searchBar.addEventListener("input", (e) => {
+      mostrarArchivos(e.target.value);
+    });
+  </script>
+</body>
+</html>
